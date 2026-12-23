@@ -331,6 +331,7 @@ a.btn{text-decoration:none;display:inline-block}
 .storybox{margin:22px 0;padding:18px;border:1px solid var(--line);border-radius:14px;background:#fff}
 .storybox h2{font-size:24px;margin:2px 0 8px}
 .tpls{display:flex;gap:8px;margin:4px 0 12px}.tpls button{flex:1;padding:10px;border-radius:999px;border:1.5px solid var(--ink);background:#fff;font-weight:700;cursor:pointer}.tpls button.on{background:var(--red);border-color:var(--red);color:#fff}
+.plabel{margin:6px 0 6px;font-size:13px;font-weight:700;color:var(--grey,#6b625c)}.pchips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}.pchips button{padding:7px 12px;border-radius:999px;border:1.5px solid var(--line,#d9d0c5);background:#fff;font-size:13px;font-weight:600;cursor:pointer}.pchips button.on{background:var(--ink,#171311);border-color:var(--ink,#171311);color:#fff}
 #storyimg{display:block;width:min(320px,100%);margin:0 auto 12px;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.25)}
 .rchips{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 12px;margin:0 0 6px;scrollbar-width:none;position:sticky;top:var(--hdr,0);z-index:2;background:var(--cream)}.rchips::-webkit-scrollbar{display:none}
 .rchip{flex:none;padding:9px 16px;border-radius:999px;border:1.5px solid var(--ink);background:#fff;color:var(--ink);font-weight:700;font-size:14px;cursor:pointer}.rchip.on{background:var(--red);border-color:var(--red);color:#fff}
@@ -406,11 +407,12 @@ a.btn{text-decoration:none;display:inline-block}
  <div class="how"><div><b>1 · Pilih momen</b>Karya, ruang, atau sudut favoritmu hari ini.</div><div><b>2 · Ceritakan</b>Tulis apa yang kamu rasakan atau temukan.</div><div><b>3 · Tandai</b>Tandai Selasar Sunaryo Art Space di unggahanmu.</div></div>
  <div class="storybox" id="storybox">
   <p class="eyebrow">Story kunjunganmu</p><h2>Buat story berbingkai Selasar</h2>
-  <p class="note2" style="margin:0 0 12px">Pilih satu foto yang kamu ambil hari ini. Bingkai, tanggal, dan nama ruang terpasang otomatis. Foto diproses di HP-mu dan tidak diunggah ke mana pun.</p>
+  <p class="note2" style="margin:0 0 12px">Pilih satu foto yang kamu ambil hari ini. Bingkai dan tanggal terpasang otomatis, lalu pilih lokasi fotonya. Foto diproses di HP-mu dan tidak diunggah ke mana pun.</p>
   <input type="file" id="storyfile" accept="image/*" hidden>
   <div class="findrow" id="storystart"><button class="btn red" data-story="pick">📷 Buat story</button></div>
   <div id="storyout" hidden>
-   <div class="tpls" role="radiogroup" aria-label="Pilih bingkai"><button data-tpl="merah" class="on">Merah</button><button data-tpl="krem">Krem</button><button data-tpl="malam">Malam</button></div>
+   <p class="plabel">Lokasi foto</p><div class="pchips" id="pchips" role="radiogroup" aria-label="Pilih lokasi foto"></div>
+   <p class="plabel">Bingkai</p><div class="tpls" role="radiogroup" aria-label="Pilih bingkai"><button data-tpl="merah" class="on">Merah</button><button data-tpl="krem">Krem</button><button data-tpl="malam">Malam</button></div>
    <img id="storyimg" alt="Pratinjau story berbingkai Selasar">
    <div class="findrow"><button class="btn red" data-story="save">⬇ Simpan / bagikan</button><button class="btn ghost" data-story="pick">Ganti foto</button></div>
    <p class="note2" id="storyhint">Kalau tombol simpan tidak jalan, tekan lama gambar di atas lalu pilih Simpan.</p>
@@ -656,7 +658,9 @@ function renderMoods(){
 }
 const noMood=`<div class="empty"><h3>Belum ada ruang yang dipilih</h3><p>Pilih ruang dulu untuk melihat rekomendasi.</p><button class="btn red" data-go="feeling">Pilih Ruang</button></div>`;
 // hanya foto ruang yang dipilih (kolom foto di tab Ruang boleh berisi beberapa nama, dipisah koma)
-const fotosOf=md=>((md.f&&md.f.length)?md.f:[md.m&&md.m[0]&&md.m[0].img]).filter(Boolean);
+const SMALL=["ruang_a","ruang_a2","ruang_b","ruang_sayap","bale_paragon","setanah","pustaka","amphitheater","cc_amph"];
+const noSmall=a=>{const b=a.filter(x=>!SMALL.includes(String(x).replace(/\.jpe?g$/i,"")));return b.length?b:a};
+const fotosOf=md=>noSmall(((md.f&&md.f.length)?md.f:[md.m&&md.m[0]&&md.m[0].img]).filter(Boolean));
 let GI=0;
 function galeri(md){const f=fotosOf(md);if(!f.length)return"";if(GI>=f.length)GI=0;
  return `<div class="gal"><img class="gmain" src="${E(IMG(f[GI]))}" alt="Foto ${md.t}"><p class="zoomhint">Ketuk foto untuk layar penuh</p>${f.length>1?`<div class="gthumbs">${f.map((x,i)=>`<button class="gth ${i===GI?"on":""}" data-gi="${i}" aria-label="Foto ${i+1} dari ${f.length}"><img src="${E(IMG(x))}" alt="" loading="lazy"></button>`).join("")}</div>`:""}</div>`}
@@ -741,6 +745,7 @@ document.addEventListener("click",e=>{
  if(t.dataset.reset){Object.keys(Q).forEach(k=>delete Q[k]);Object.keys(PM).forEach(k=>delete PM[k]);Object.keys(AO).forEach(k=>delete AO[k]);KODE="";lastSig="";PAID.t=false;PAID.k=false;S.mood=null;save();saveK();renderMoods();go("welcome");return}
  if(t.dataset.room){S.mood=t.dataset.room;GI=0;save();renderMoods();renderMatch();renderNav();window.scrollTo({top:0,behavior:"instant"});return}
  if(t.dataset.kata){kirimKata();return}
+ if(t.dataset.place){STORY.place=t.dataset.place;drawStory();return}
  if(t.dataset.tpl){STORY.tpl=t.dataset.tpl;drawStory();return}
  if(t.dataset.story){storyAct(t.dataset.story);return}
  if(t.dataset.mood){S.mood=t.dataset.mood;GI=0;save();renderMoods();renderHomeRec();renderNav();return}
@@ -752,12 +757,39 @@ window.addEventListener("hashchange",()=>{const h=location.hash.slice(1)||"welco
 
 
 // ====== BUAT STORY: semua diproses di HP pengunjung (canvas), tidak ada yang diunggah ======
-const STORY={img:null,tpl:"merah",url:""};
+const STORY={img:null,tpl:"merah",url:"",place:""};
+const clean=t=>String(t||"").replace(/<[^>]*>/g,"").replace(/&amp;/g,"&").trim();
+function places(){const a=Object.values(MOODS).map(v=>clean(v.t)).filter(Boolean);["Kopi Selasar","Selasar Sunaryo"].forEach(x=>{if(!a.includes(x))a.push(x)});return a}
 const TPL={merah:{bg:["#621a16","#a8261c"],ink:"#f4efe6",sub:"rgba(244,239,230,.78)",acc:"#f4c9c3",card:"#fffaf3",cap:"#171311",pat:"arc"},
  krem:{bg:["#f4efe6","#e7ddcc"],ink:"#171311",sub:"rgba(23,19,17,.7)",acc:"#a8261c",card:"#ffffff",cap:"#171311",pat:"dot"},
  malam:{bg:["#171311","#3a1512"],ink:"#f4efe6",sub:"rgba(244,239,230,.7)",acc:"#d9a441",card:"#f4efe6",cap:"#171311",pat:"line"}};
 function rrect(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
 function spaced(c,t,x,y,sp){let cx=x;for(const ch of t){c.fillText(ch,cx,y);cx+=c.measureText(ch).width+sp}return cx-x-sp}
+
+// ====== gaya bingkai per tempat: teks, stiker, dan ikon kecil berbeda ======
+const PLC={
+ "kopi selasar":{ic:"cup",cap:"SEDUHAN HARI INI",lead:"Ngopi santai",big:"di Kopi Selasar",st:"NGOPI"},
+ "ruang a":{ic:"frame",cap:"KARYA FAVORITKU",lead:"Berhenti sejenak",big:"di Ruang A",st:"SINGGAH"},
+ "ruang b":{ic:"sculpt",cap:"DETAIL YANG KUINGAT",lead:"Penasaran",big:"di Ruang B",st:"SINGGAH"},
+ "ruang sayap":{ic:"wing",cap:"JALAN PELAN-PELAN",lead:"Melangkah pelan",big:"di Ruang Sayap",st:"SINGGAH"},
+ "bale paragon":{ic:"layer",cap:"MERASAKAN RUANG",lead:"Menyimak",big:"di Bale Paragon",st:"SINGGAH"},
+ "pustaka":{ic:"book",cap:"HALAMAN FAVORITKU",lead:"Membaca sebentar",big:"di Pustaka Selasar",st:"MEMBACA"},
+ "amphitheater":{ic:"amph",cap:"DUDUK DI TANGGA BATA",lead:"Menghirup udara",big:"di Amphitheater",st:"DUDUK"}};
+const PLC_DEF={ic:"sun",cap:"KUNJUNGANKU HARI INI",lead:"Momen favoritku",big:"di Selasar Sunaryo",st:"SINGGAH"};
+function plcOf(n){n=String(n||"").toLowerCase().trim();const k=Object.keys(PLC).find(x=>n===x||n.startsWith(x));return PLC[k]||PLC_DEF}
+// ikon digambar dengan garis, ukuran dasar 100x100 di sekitar titik (0,0)
+function icon(c,k,col){c.save();c.strokeStyle=col;c.fillStyle=col;c.lineWidth=7;c.lineCap="round";c.lineJoin="round";
+ const L=(a)=>{c.beginPath();a.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.stroke()};
+ if(k==="cup"){rrect(c,-34,-10,58,50,10);c.stroke();c.beginPath();c.arc(30,12,14,-1.4,1.4);c.stroke();L([[-44,46],[34,46]]);
+  [-18,0,16].forEach(x=>{c.beginPath();c.moveTo(x-5,-20);c.bezierCurveTo(x+7,-30,x-9,-40,x+3,-52);c.stroke()})}
+ else if(k==="frame"){c.strokeRect(-36,-18,72,56);c.strokeRect(-24,-6,48,32);L([[-14,-48],[0,-26],[14,-48]]);c.globalAlpha=.35;c.beginPath();c.moveTo(-6,-30);c.lineTo(-44,-18);c.lineTo(44,-18);c.closePath();c.fill()}
+ else if(k==="sculpt"){c.beginPath();c.arc(-8,-16,20,0,7);c.stroke();L([[12,40],[34,-6],[46,40]]);rrect(c,-40,34,90,12,4);c.fill()}
+ else if(k==="wing"){for(let i=0;i<4;i++){c.beginPath();c.moveTo(-40,30);c.quadraticCurveTo(-10+i*6,-40+i*14,44,-30+i*20);c.stroke()}}
+ else if(k==="layer"){[-24,-4,16,36].forEach((y,i)=>{c.beginPath();for(let x=-46;x<=46;x+=4){const yy=y+Math.sin((x+i*20)/12)*6;x===-46?c.moveTo(x,yy):c.lineTo(x,yy)}c.stroke()})}
+ else if(k==="book"){[[-40,-30,16],[-20,-40,16],[0,-24,16]].forEach(([x,y,w])=>c.strokeRect(x,y,w,70+(-30-y)));c.save();c.translate(30,6);c.rotate(.28);c.strokeRect(-8,-36,16,74);c.restore();L([[-46,42],[48,42]])}
+ else if(k==="amph"){[18,32,46].forEach(r=>{c.beginPath();c.arc(0,34,r,Math.PI,2*Math.PI);c.stroke()});c.beginPath();c.arc(0,34,5,0,7);c.fill()}
+ else {c.beginPath();c.arc(0,0,18,0,7);c.stroke();for(let i=0;i<8;i++){const a=i*Math.PI/4;L([[Math.cos(a)*30,Math.sin(a)*30],[Math.cos(a)*44,Math.sin(a)*44]])}}
+ c.restore()}
 function drawStory(){if(!STORY.img)return;const W=1080,H=1920,T=TPL[STORY.tpl],cv=document.createElement("canvas");cv.width=W;cv.height=H;const c=cv.getContext("2d");
  const g=c.createLinearGradient(0,0,W*.4,H);g.addColorStop(0,T.bg[0]);g.addColorStop(1,T.bg[1]);c.fillStyle=g;c.fillRect(0,0,W,H);
  c.save();c.strokeStyle=T.acc;c.fillStyle=T.acc;
@@ -765,8 +797,11 @@ function drawStory(){if(!STORY.img)return;const W=1080,H=1920,T=TPL[STORY.tpl],c
  if(T.pat==="dot"){c.globalAlpha=.22;for(let y=40;y<H;y+=48)for(let x=(y/48)%2?40:64;x<W;x+=48){c.beginPath();c.arc(x,y,3.2,0,7);c.fill()}}
  if(T.pat==="line"){c.globalAlpha=.12;c.lineWidth=2;for(let x=-H;x<W;x+=46){c.beginPath();c.moveTo(x,H);c.lineTo(x+H,0);c.stroke()}}
  c.globalAlpha=T.pat==="dot"?.9:.16;c.beginPath();c.arc(-60,330,240,0,7);c.fill();c.globalAlpha=T.pat==="dot"?.9:.12;c.beginPath();c.arc(W+40,1520,170,0,7);c.fill();c.restore();
+ const P=plcOf(STORY.place||clean(S.mood&&MOODS[S.mood]&&MOODS[S.mood].t));
+ c.save();c.globalAlpha=T.pat==="dot"?.28:.22;[[150,290,.55,-.3],[960,300,.5,.25],[110,1440,.6,.2],[560,1880,.45,-.15],[1000,1860,.5,.3]].forEach(([x,y,z,r])=>{c.save();c.translate(x,y);c.rotate(r);c.scale(z,z);icon(c,P.ic,T.acc);c.restore()});c.restore();
  // kepala
- const room=String((S.mood&&MOODS[S.mood]&&MOODS[S.mood].t)||"Selasar Sunaryo").replace(/<[^>]*>/g,"").replace(/&amp;/g,"&");
+ const room=STORY.place||clean(S.mood&&MOODS[S.mood]&&MOODS[S.mood].t)||"Selasar Sunaryo";STORY.place=room;
+ const pc=$("#pchips");if(pc)pc.innerHTML=places().map(x=>`<button data-place="${E(x)}" role="radio" aria-checked="${x===room}" class="${x===room?"on":""}">${E(x)}</button>`).join("");
  const tgl=new Date().toLocaleDateString("id-ID",{day:"numeric",month:"long",year:"numeric"});
  c.textBaseline="alphabetic";c.font="600 30px Arial, sans-serif";const tw=c.measureText(tgl).width,pill=tw+48;
  // judul dikecilkan otomatis kalau font pengganti lebih lebar, supaya tidak menabrak tanggal
@@ -780,16 +815,19 @@ function drawStory(){if(!STORY.img)return;const W=1080,H=1920,T=TPL[STORY.tpl],c
  const pw=cw-60,ph=ch-200,im=STORY.img,sc=Math.max(pw/im.width,ph/im.height),sw=pw/sc,sh=ph/sc;
  c.save();rrect(c,-pw/2,-ch/2+30,pw,ph,4);c.clip();c.drawImage(im,(im.width-sw)/2,(im.height-sh)/2,sw,sh,-pw/2,-ch/2+30,pw,ph);c.restore();
  c.fillStyle=T.cap;c.font="italic 600 54px Georgia, 'Times New Roman', serif";c.fillText(room.length>26?room.slice(0,25)+"…":room,-pw/2+6,ch/2-88);
- c.fillStyle="#a8261c";c.font="600 28px Oswald, Impact, sans-serif";spaced(c,"KUNJUNGANKU HARI INI",-pw/2+8,ch/2-40,4);
+ c.fillStyle="#a8261c";c.font="600 28px Oswald, Impact, sans-serif";spaced(c,P.cap,-pw/2+8,ch/2-40,4);
+ // stiker tempat di sudut kanan bawah kartu
+ c.save();c.translate(pw/2-70,ch/2-95);c.rotate(.12);c.shadowColor="rgba(0,0,0,.25)";c.shadowBlur=14;c.fillStyle="#a8261c";c.beginPath();c.arc(0,0,78,0,7);c.fill();c.shadowColor="transparent";c.strokeStyle="#fffaf3";c.lineWidth=4;c.setLineDash([10,8]);c.beginPath();c.arc(0,0,66,0,7);c.stroke();c.setLineDash([]);c.scale(.82,.82);icon(c,P.ic,"#fffaf3");c.restore();
  // selotip
  c.fillStyle="rgba(231,221,204,.85)";[[-cw/2+70,-ch/2-6,-.5],[cw/2-70,-ch/2-6,.5]].forEach(([x,y,r])=>{c.save();c.translate(x,y);c.rotate(r);c.fillRect(-80,-24,160,48);c.restore()});
  c.restore();
  // stempel
  c.save();c.translate(W-175,1535);c.rotate(.22);c.strokeStyle=T.ink;c.fillStyle=T.ink;c.lineWidth=5;c.beginPath();c.arc(0,0,104,0,7);c.stroke();c.lineWidth=2;c.beginPath();c.arc(0,0,88,0,7);c.stroke();
- c.textAlign="center";c.font="700 27px Oswald, Impact, sans-serif";c.fillText("SINGGAH",0,-12);c.font="600 21px Oswald, Impact, sans-serif";c.fillText("DI SELASAR",0,20);c.font="500 18px Arial, sans-serif";c.fillText(new Date().toLocaleDateString("id-ID",{day:"2-digit",month:"2-digit",year:"numeric"}),0,50);c.restore();
+ c.textAlign="center";c.font="700 27px Oswald, Impact, sans-serif";c.fillText(P.st,0,-12);c.font="600 21px Oswald, Impact, sans-serif";c.fillText("DI SELASAR",0,20);c.font="500 18px Arial, sans-serif";c.fillText(new Date().toLocaleDateString("id-ID",{day:"2-digit",month:"2-digit",year:"numeric"}),0,50);c.restore();
  // kaki
- c.fillStyle=T.sub;c.font="italic 56px Georgia, 'Times New Roman', serif";c.fillText("Momen favoritku",72,1600);
- c.fillStyle=T.ink;c.font="700 92px Oswald, Impact, sans-serif";c.fillText("di Selasar Sunaryo",70,1708);
+ c.fillStyle=T.sub;c.font="italic 56px Georgia, 'Times New Roman', serif";c.fillText(P.lead,72,1600);
+ let bf=92;c.font=`700 ${bf}px Oswald, Impact, sans-serif`;const bw=c.measureText(P.big).width,bmax=W-70-290;if(bw>bmax)bf=Math.floor(bf*bmax/bw);
+ c.fillStyle=T.ink;c.font=`700 ${bf}px Oswald, Impact, sans-serif`;c.fillText(P.big,70,1708);
  c.fillStyle=T.acc;c.font="700 40px Arial, sans-serif";c.fillText("@selasarsunaryo",74,1800);
  STORY.url=cv.toDataURL("image/jpeg",.9);$("#storyimg").src=STORY.url;$("#storyout").hidden=false;$("#storystart").hidden=true;
  document.querySelectorAll(".tpls button").forEach(b=>b.classList.toggle("on",b.dataset.tpl===STORY.tpl))}
@@ -950,7 +988,7 @@ const slug=s=>String(s).toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/
 const FT={"ruang a":["u_ruanga3","u_ruanga2"],"ruang b":["u_rb4","u_rb5"],"ruang sayap":["u_sayap3","u_sayap11"],"bale paragon":["u_bale1","u_bale2","u_bale7","u_bale8","u_bale10"],"pustaka":["u_pustaka"],"amphitheater":["u_amphi","u_amph2"]};
 const FT_DROP={"ruang a":["ruang_a"],"ruang sayap":["ruang_sayap"],"bale paragon":["setanah"],"amphitheater":["amphitheater"]};
 const FT_KEY=n=>{n=String(n||"").toLowerCase().trim();return Object.keys(FT).concat(Object.keys(FT_DROP)).find(x=>n===x||n.startsWith(x+" "))};
-const FT_FIX=(n,a)=>{const d=FT_DROP[FT_KEY(n)]||[];return a.filter(x=>!d.includes(x))};
+const FT_FIX=(n,a)=>{const d=FT_DROP[FT_KEY(n)]||[];return noSmall(a.filter(x=>!d.includes(x)))};
 const FT_ADD=n=>{n=String(n||"").toLowerCase().trim();const k=Object.keys(FT).find(x=>n===x||n.startsWith(x+" "));return k?FT[k]:[]};
 async function loadRuang(){if(!SCRIPT_URL)return;
  let rs;try{rs=(await getTab("Ruang")).filter(r=>r.nama)}catch(e){return}
