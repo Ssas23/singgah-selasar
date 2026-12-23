@@ -327,6 +327,7 @@ a.btn{text-decoration:none;display:inline-block}
 .kol{width:100%;border-collapse:collapse;font-size:15px;margin-top:14px}.kol th,.kol td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}.kol th{font-size:13px;color:var(--mute);font-weight:600}
 .kol .on{color:var(--red);font-weight:600;white-space:nowrap}
 @media(max-width:700px){.info .two,.info .two.rev,.info .trio3{grid-template-columns:minmax(0,1fr)}.kol{font-size:14px}.kol .th2{display:none}}
+[hidden]{display:none!important}
 .storybox{margin:22px 0;padding:18px;border:1px solid var(--line);border-radius:14px;background:#fff}
 .storybox h2{font-size:24px;margin:2px 0 8px}
 .tpls{display:flex;gap:8px;margin:4px 0 12px}.tpls button{flex:1;padding:10px;border-radius:999px;border:1.5px solid var(--ink);background:#fff;font-weight:700;cursor:pointer}.tpls button.on{background:var(--red);border-color:var(--red);color:#fff}
@@ -578,17 +579,17 @@ bahagia:'<svg viewBox="0 0 48 48" fill="none" stroke="#621a16" stroke-width="1.8
 const MOODS={
 penat:{t:"Ruang A",s:"Art & Exhibition",bg:"var(--penat)",ic:"penat",f:["u_ruanga3","u_ruanga2","ruang_a2"],
  bridge:"Ruang pamer utama galeri untuk pameran tetap maupun temporer, termasuk karya-karya Sunaryo. Cocok untuk menikmati karya satu per satu, tanpa terburu-buru.",
- m:[{n:"Ruang A",img:"u_ruanga3",w:"Ruang pamer utama dengan pencahayaan galeri yang lembut.",r:"Art & Exhibition"},{n:"Ruang B",img:"u_rb5",w:"Ruang pamer kedua untuk instalasi dan lukisan.",r:"Art & Exhibition"},{n:"Stone Garden",img:"stone_garden",w:"Taman batu yang menyatu dengan kontur perbukitan.",r:"Space & Experience"}],
+ m:[{n:"Ruang A",img:"ruang_a2",w:"Ruang pamer utama dengan pencahayaan galeri yang lembut.",r:"Art & Exhibition"},{n:"Ruang B",img:"ruang_b",w:"Ruang pamer kedua untuk instalasi dan lukisan.",r:"Art & Exhibition"},{n:"Stone Garden",img:"stone_garden",w:"Taman batu yang menyatu dengan kontur perbukitan.",r:"Space & Experience"}],
  menu:["ginger","artist","toebroek","bananas"],
  x:["Masuki saat sepi dan beri jarak antara dirimu dan karya.","Perhatikan cahaya dan material ruang sebagai bagian dari karya.","Cari satu karya yang membuatmu berhenti, lihat detailnya selama satu menit.","Foto satu sudut favorit, lalu simpan ponsel dan nikmati sisanya."]},
-penasaran:{t:"Ruang B",s:"Art & Exhibition",bg:"var(--penasaran)",ic:"penasaran",f:["u_rb5","u_rb4","ruang_b"],
+penasaran:{t:"Ruang B",s:"Art & Exhibition",bg:"var(--penasaran)",ic:"penasaran",f:["u_rb4","u_rb5","ruang_b"],
  bridge:"Ruang pamer kedua yang dipakai untuk karya instalasi maupun lukisan, dengan pameran yang berganti dari waktu ke waktu.",
- m:[{n:"Ruang B",img:"u_rb5",w:"Cek pameran yang sedang berlangsung hari ini.",r:"Art & Exhibition"},{n:"Ruang Sayap",img:"ruang_sayap",w:"Ruang pamer pendukung di sisi galeri utama.",r:"Art & Exhibition"},{n:"Bale Tonggoh",img:"bale_tonggoh",w:"Paviliun terbuka di bagian atas kawasan Selasar.",r:"Space & Experience"}],
+ m:[{n:"Ruang B",img:"ruang_b",w:"Cek pameran yang sedang berlangsung hari ini.",r:"Art & Exhibition"},{n:"Ruang Sayap",img:"ruang_sayap",w:"Ruang pamer pendukung di sisi galeri utama.",r:"Art & Exhibition"},{n:"Bale Tonggoh",img:"bale_tonggoh",w:"Paviliun terbuka di bagian atas kawasan Selasar.",r:"Space & Experience"}],
  menu:["icedlemon","icedsoda","cibai","artist"],
  x:["Baca teks kuratorial pameran yang sedang berlangsung.","Cari karya dengan material atau medium yang tidak biasa.","Foto detail yang membuatmu bertanya-tanya, lalu diskusikan.","Tulis satu pertanyaan yang ingin kamu tanyakan ke senimannya."]},
 sayap:{t:"Ruang Sayap",s:"Art & Exhibition",bg:"var(--penat)",ic:"penat",f:["u_sayap3","u_sayap11"],
  bridge:"Galeri sayap di sisi galeri utama. Karya dipajang di dinding dan lantai, dengan alur sirkulasi yang mengajakmu berjalan pelan.",
- m:[{n:"Ruang Sayap",img:"ruang_sayap",w:"Ruang pamer tambahan di sisi galeri utama.",r:"Art & Exhibition"},{n:"Ruang B",img:"u_rb5",w:"Ruang pamer kedua, tepat di dekatnya.",r:"Art & Exhibition"},{n:"Selasar Art Shop",img:"artshop",w:"Produk kriya, cendera mata seni, buku, dan merchandise.",r:"Culture & Community"}],
+ m:[{n:"Ruang Sayap",img:"ruang_sayap",w:"Ruang pamer tambahan di sisi galeri utama.",r:"Art & Exhibition"},{n:"Ruang B",img:"ruang_b",w:"Ruang pamer kedua, tepat di dekatnya.",r:"Art & Exhibition"},{n:"Selasar Art Shop",img:"artshop",w:"Produk kriya, cendera mata seni, buku, dan merchandise.",r:"Culture & Community"}],
  menu:[],
  x:["Ikuti alur ruang dari pintu masuk sampai ujung.","Perhatikan karya di lantai, jangan hanya yang di dinding.","Bandingkan satu karya di sini dengan karya di Ruang B.","Foto satu detail yang paling kamu ingat."]},
 paragon:{t:"Bale Paragon",s:"Culture & Community",bg:"var(--penasaran)",ic:"penasaran",f:["u_bale1","u_bale2","u_bale7","u_bale8","u_bale10","bale_paragon"],
@@ -946,7 +947,7 @@ function assignMenus(){Object.values(MOODS).forEach(v=>{v.menu=M.filter(m=>m.x!=
 Object.values(MOODS).forEach(v=>v.menu.forEach(id=>{const m=byId(id);if(m)m.r=(m.r?m.r+",":"")+v.t}));
 function renderFeelcard(){const el=$("#fcsw");if(el)el.innerHTML=Object.values(MOODS).slice(0,4).map(v=>`<span class="sw" style="background:${v.bg}">${v.t}</span>`).join("")}
 const slug=s=>String(s).toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
-const FT={"ruang a":["u_ruanga3","u_ruanga2"],"ruang b":["u_rb5","u_rb4"],"ruang sayap":["u_sayap3","u_sayap11"],"bale paragon":["u_bale1","u_bale2","u_bale7","u_bale8","u_bale10"],"pustaka":["u_pustaka"],"amphitheater":["u_amphi","u_amph2"]};
+const FT={"ruang a":["u_ruanga3","u_ruanga2"],"ruang b":["u_rb4","u_rb5"],"ruang sayap":["u_sayap3","u_sayap11"],"bale paragon":["u_bale1","u_bale2","u_bale7","u_bale8","u_bale10"],"pustaka":["u_pustaka"],"amphitheater":["u_amphi","u_amph2"]};
 const FT_DROP={"ruang a":["ruang_a"],"ruang sayap":["ruang_sayap"],"bale paragon":["setanah"],"amphitheater":["amphitheater"]};
 const FT_KEY=n=>{n=String(n||"").toLowerCase().trim();return Object.keys(FT).concat(Object.keys(FT_DROP)).find(x=>n===x||n.startsWith(x+" "))};
 const FT_FIX=(n,a)=>{const d=FT_DROP[FT_KEY(n)]||[];return a.filter(x=>!d.includes(x))};
